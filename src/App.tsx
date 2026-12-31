@@ -328,7 +328,7 @@ function App() {
     <div className="min-h-screen bg-background p-4 md:p-8 flex flex-col">
       <header className="mb-6">
         <h1 className="text-2xl md:text-3xl font-bold text-center">Pomodoro Timer & Todo List</h1>
-        <p className="text-muted-foreground text-center">Stay focused and productive across all your devices</p>
+        <p className="text-muted-foreground text-center">Focus sessions linked to your task list</p>
       </header>
 
       <Tabs defaultValue="timer" className="w-full max-w-4xl mx-auto">
@@ -982,7 +982,7 @@ function App() {
                 Work in focused intervals, take short breaks, and track your tasks all in one place.
               </p>
               <p className="text-muted-foreground mt-2">
-                Your data is saved locally on your device and syncs across your iPhone, iPad, and Mac when using the same browser.
+                Your data is saved only in this browser on this device. It does not sync between devices.
               </p>
             </CardContent>
           </Card>
