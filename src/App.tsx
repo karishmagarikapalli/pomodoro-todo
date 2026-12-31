@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "./components/ui/popover"
+import { playAlarmSound, unlockAlarmSound } from "./lib/alarm-sound"
 
 // Define tag colors
 const TAG_COLORS = [
@@ -40,6 +41,9 @@ const TAG_COLORS = [
   "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300",
   "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
 ];
+
+// Accessible names for TAG_COLORS (same order)
+const TAG_COLOR_NAMES = ["Red", "Blue", "Green", "Yellow", "Purple", "Pink", "Indigo", "Orange"];
 
 // Define tag type
 type Tag = {
@@ -182,12 +186,6 @@ function App() {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  // Play alarm sound
-  const playAlarmSound = () => {
-    const audio = new Audio('/alarm.mp3');
-    audio.play().catch(error => console.error('Error playing sound:', error));
   };
 
   // Tag functions
@@ -335,16 +333,16 @@ function App() {
 
       <Tabs defaultValue="timer" className="w-full max-w-4xl mx-auto">
         <TabsList className="grid grid-cols-3 mb-6">
-          <TabsTrigger value="timer" className="flex items-center gap-2">
-            <Timer className="h-4 w-4" />
+          <TabsTrigger value="timer" aria-label="Timer" className="flex items-center gap-2">
+            <Timer className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Timer</span>
           </TabsTrigger>
-          <TabsTrigger value="todos" className="flex items-center gap-2">
-            <ListTodo className="h-4 w-4" />
+          <TabsTrigger value="todos" aria-label="Todo List" className="flex items-center gap-2">
+            <ListTodo className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Todo List</span>
           </TabsTrigger>
-          <TabsTrigger value="settings" className="flex items-center gap-2">
-            <Settings className="h-4 w-4" />
+          <TabsTrigger value="settings" aria-label="Settings" className="flex items-center gap-2">
+            <Settings className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Settings</span>
           </TabsTrigger>
         </TabsList>
@@ -402,7 +400,10 @@ function App() {
               <div className="flex gap-4">
                 <Button 
                   size="lg" 
-                  onClick={() => setIsActive(!isActive)}
+                  onClick={() => {
+                    if (!isActive && soundEnabled) unlockAlarmSound();
+                    setIsActive(!isActive);
+                  }}
                   className="w-32"
                 >
                   {isActive ? (
@@ -426,7 +427,10 @@ function App() {
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  onClick={() => setSoundEnabled(!soundEnabled)}
+                  onClick={() => {
+                    if (!soundEnabled) unlockAlarmSound();
+                    setSoundEnabled(!soundEnabled);
+                  }}
                 >
                   {soundEnabled ? (
                     <><Bell className="h-4 w-4 mr-1" /> Sound On</>
@@ -658,6 +662,7 @@ function App() {
                                   size="sm" 
                                   onClick={() => updateTodoPomodoros(todo.id, -1)}
                                   disabled={todo.pomodoros <= 1}
+                                  aria-label={`Decrease pomodoro estimate for ${todo.text}`}
                                 >
                                   -
                                 </Button>
@@ -665,6 +670,7 @@ function App() {
                                   variant="ghost" 
                                   size="sm" 
                                   onClick={() => updateTodoPomodoros(todo.id, 1)}
+                                  aria-label={`Increase pomodoro estimate for ${todo.text}`}
                                 >
                                   +
                                 </Button>
@@ -711,8 +717,13 @@ function App() {
                                 
                                 <Popover>
                                   <PopoverTrigger asChild>
-                                    <Button variant="outline" size="sm" className="h-6 px-2">
-                                      <Tag className="h-3 w-3" />
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      className="h-6 px-2"
+                                      aria-label={`Edit tags for ${todo.text}`}
+                                    >
+                                      <Tag className="h-3 w-3" aria-hidden="true" />
                                     </Button>
                                   </PopoverTrigger>
                                   <PopoverContent className="w-56 p-2">
@@ -872,7 +883,10 @@ function App() {
                 <Switch 
                   id="sound"
                   checked={soundEnabled}
-                  onCheckedChange={setSoundEnabled}
+                  onCheckedChange={(checked) => {
+                    if (checked) unlockAlarmSound();
+                    setSoundEnabled(checked);
+                  }}
                 />
                 <Label htmlFor="sound">Enable Sound Notifications</Label>
               </div>
@@ -916,8 +930,10 @@ function App() {
                           variant="ghost"
                           className="w-8 h-8 p-0"
                           onClick={() => setNewTagColorIndex(index)}
+                          aria-label={`${TAG_COLOR_NAMES[index]} tag color`}
+                          aria-pressed={newTagColorIndex === index}
                         >
-                          <div className={`w-5 h-5 rounded-full ${TAG_COLORS[index].split(' ')[0]}`}></div>
+                          <div className={`w-5 h-5 rounded-full ${TAG_COLORS[index].split(' ')[0]}`} aria-hidden="true"></div>
                         </Button>
                       ))}
                     </div>
@@ -944,8 +960,9 @@ function App() {
                           size="sm" 
                           className="h-4 w-4 p-0 ml-1"
                           onClick={() => deleteTag(tag.id)}
+                          aria-label={`Delete tag ${tag.name}`}
                         >
-                          <X className="h-3 w-3" />
+                          <X className="h-3 w-3" aria-hidden="true" />
                         </Button>
                       </Badge>
                     ))}
